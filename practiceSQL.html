@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Forge • Practice Arena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .question-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .question-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .answer-box {
+            animation: slideDown 0.4s ease forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 500px; }
+        }
+
+        .sql-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-200 min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="border-b border-gray-800 bg-gray-950 sticky top-0 z-50">
+            <div class="px-8 py-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl">SV</div>
+                    <div>
+                        <h1 class="heading-font text-3xl font-semibold tracking-tight">SQL</h1>
+                        <p class="text-gray-500 text-sm">Sreenivasulu Reddy• 9491558730</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-8 text-sm">
+                    <button onclick="filterCategory('all')" id="btn-all" 
+                            class="category-btn active px-5 py-2 rounded-3xl hover:bg-gray-900 transition-colors font-medium">All</button>
+                    <button onclick="filterCategory('easy')" id="btn-easy"
+                            class="category-btn px-5 py-2 rounded-3xl hover:bg-gray-900 transition-colors font-medium flex items-center gap-2">
+                        <span class="w-3 h-3 bg-emerald-500 rounded-full"></span> Easy
+                    </button>
+                    <button onclick="filterCategory('medium')" id="btn-medium"
+                            class="category-btn px-5 py-2 rounded-3xl hover:bg-gray-900 transition-colors font-medium flex items-center gap-2">
+                        <span class="w-3 h-3 bg-amber-500 rounded-full"></span> Medium
+                    </button>
+                    <button onclick="filterCategory('hard')" id="btn-hard"
+                            class="category-btn px-5 py-2 rounded-3xl hover:bg-gray-900 transition-colors font-medium flex items-center gap-2">
+                        <span class="w-3 h-3 bg-red-500 rounded-full"></span> Hard
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="bg-gray-900 text-xs px-4 py-2.5 rounded-3xl border border-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-database"></i>
+                        <span>Employee Table</span>
+                    </div>
+                    <button onclick="copyAllQueries()" 
+                            class="bg-gray-900 hover:bg-gray-800 px-6 py-3 rounded-3xl text-sm font-medium transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Copy All</span>
+                    </button>
+                </div>
+            </div>
+                <div class="flex-1 max-w-xl mx-6">
+    <input id="searchInput"
+           type="text"
+           placeholder="Search questions... (e.g. salary, IT, name)"
+           class="w-full bg-gray-900 border border-gray-700 focus:border-blue-500 px-5 py-3 rounded-3xl text-sm outline-none">
+</div>
+        </header>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <div class="w-72 bg-gray-900 border-r border-gray-800 min-h-screen p-6">
+                <div class="mb-8">
+                    <h2 class="uppercase text-xs tracking-widest text-gray-500 mb-4 font-medium">Practice Modes</h2>
+                    <div class="space-y-1">
+                        <a href="#" class="flex items-center gap-3 px-4 py-3 bg-gray-800 rounded-2xl text-white">
+                            <i class="fa-solid fa-list-check w-5"></i>
+                            <span>View Solutions</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="uppercase text-xs tracking-widest text-gray-500 mb-4 font-medium">Table Schema</h2>
+                    <div class="bg-gray-950 border border-gray-800 rounded-3xl p-5 text-xs">
+                        <div class="font-mono text-emerald-400 mb-3">Employee</div>
+                        <div class="grid grid-cols-2 gap-x-8 gap-y-2 text-gray-400 text-[13px]">
+                            <div>EmployeeID</div><div class="text-gray-500">INT</div>
+                            <div>FirstName</div><div class="text-gray-500">VARCHAR</div>
+                            <div>LastName</div><div class="text-gray-500">VARCHAR</div>
+                            <div>Department</div><div class="text-gray-500">VARCHAR</div>
+                            <div>Salary</div><div class="text-gray-500">DECIMAL</div>
+                            <div>HireDate</div><div class="text-gray-500">DATE</div>
+                            <div>BirthDate</div><div class="text-gray-500">DATE</div>
+                            <div>Status</div><div class="text-gray-500">VARCHAR</div>
+                            <div>PhoneNumber</div><div class="text-gray-500">VARCHAR</div>
+                            <div>JobTitle</div><div class="text-gray-500">VARCHAR</div>
+                            <div>ManagerID</div><div class="text-gray-500">INT</div>
+                            <div>Email</div><div class="text-gray-500">VARCHAR</div>
+                            <div>City</div><div class="text-gray-500">VARCHAR</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 p-8">
+                <div class="mb-8">
+                    <h2 class="text-4xl heading-font font-semibold mb-1">SQL Query Challenges</h2>
+                    <p class="text-gray-400">Click on any question to view the solution</p>
+                </div>
+
+                <div id="questions-container" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-gray-800 border border-green-500 text-green-400 px-6 py-3 rounded-3xl text-sm flex items-center gap-3 shadow-2xl">
+        <i class="fa-solid fa-check-circle"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        const questions = [
+{ id: 1, title: "Select all columns from the Employee table.", difficulty: "easy", answer: "SELECT * FROM Employee;"},
+            { id: 2, title: "Select FirstName, LastName, and Department.", difficulty: "easy", answer: "SELECT FirstName, LastName, Department FROM Employee;" },
+            { id: 3, title: "Select distinct departments.", difficulty: "easy", answer: "SELECT DISTINCT Department FROM Employee;" },
+            { id: 4, title: "Select employees hired after '2020-01-01'.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE HireDate > '2020-01-01';" },
+            { id: 5, title: "Select employees whose salary > 50000.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Salary > 50000;" },
+            { id: 6, title: "Select employees from 'IT' department.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Department = 'IT';" },
+            { id: 7, title: "Select employees whose FirstName starts with 'A'.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE FirstName LIKE 'A%';" },
+            { id: 8, title: "Sort employees by Salary descending.", difficulty: "easy", answer: "SELECT * FROM Employee ORDER BY Salary DESC;" },
+            { id: 9, title: "Select top 10 highest paid employees.", difficulty: "easy", answer: "SELECT TOP 10 * FROM Employee ORDER BY Salary DESC;" },
+            { id: 10, title: "Select first 5 employees.", difficulty: "easy", answer: "SELECT TOP 5 * FROM Employee;" },
+            { id: 11, title: "Select employees with NULL PhoneNumber.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE PhoneNumber IS NULL;" },
+            { id: 12, title: "Select active employees.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Status = 'Active';" },
+            { id: 13, title: "Select employees born in 1990s.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE BirthDate BETWEEN '1990-01-01' AND '1999-12-31';" },
+            { id: 14, title: "Select employees with salary between 40000 and 80000.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Salary BETWEEN 40000 AND 80000;" },
+            { id: 15, title: "Select employees from 'Sales' or 'Marketing'.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Department IN ('Sales', 'Marketing');" },
+            { id: 16, title: "Select employees whose LastName ends with 'son'.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE LastName LIKE '%son';" },
+            { id: 17, title: "Select employees hired in 2022.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE YEAR(HireDate) = 2022;" },
+            { id: 18, title: "Select employees with JobTitle containing 'Manager'.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE JobTitle LIKE '%Manager%';" },
+            { id: 19, title: "Select employees with even EmployeeID.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE EmployeeID % 2 = 0;" },
+            { id: 20, title: "Select employees without a manager (ManagerID IS NULL).", difficulty: "easy", answer: "SELECT * FROM Employee WHERE ManagerID IS NULL;" },
+            { id: 21, title: "Find total number of employees.", difficulty: "easy", answer: "SELECT COUNT(*) AS TotalEmployees FROM Employee;" },
+            { id: 22, title: "Find average salary of all employees.", difficulty: "easy", answer: "SELECT AVG(Salary) AS AvgSalary FROM Employee;" },
+            { id: 23, title: "Find highest and lowest salary.", difficulty: "easy", answer: "SELECT MAX(Salary) AS HighestSalary, MIN(Salary) AS LowestSalary FROM Employee;" },
+            { id: 24, title: " .", difficulty: "easy", answer: " " },
+            { id: 25, title: " .", difficulty: "easy", answer: " " },
+            { id: 26, title: " .", difficulty: "easy", answer: " " },
+            { id: 27, title: " .", difficulty: "easy", answer: " " },
+            { id: 28, title: " .", difficulty: "easy", answer: " " },
+            { id: 29, title: " .", difficulty: "easy", answer: " " },
+            { id: 30, title: " .", difficulty: "easy", answer: " " },
+            { id: 31, title: " .", difficulty: "easy", answer: " " },
+            { id: 32, title: " .", difficulty: "easy", answer: " " },
+            { id: 33, title: " .", difficulty: "easy", answer: " " },
+            { id: 34, title: " .", difficulty: "easy", answer: " " },
+            { id: 35, title: " .", difficulty: "easy", answer: " " },
+            { id: 36, title: " .", difficulty: "easy", answer: " " },
+            { id: 37, title: " .", difficulty: "easy", answer: " " },
+            { id: 38, title: " .", difficulty: "easy", answer: " " },
+            { id: 39, title: " .", difficulty: "easy", answer: " " },
+            { id: 40, title: " .", difficulty: "easy", answer: " " },
+
+            { id: 21, title: "Find total number of employees.", difficulty: "medium", answer: "SELECT COUNT(*) AS TotalEmployees FROM Employee;", explanation: "COUNT(*) returns the total number of rows." },
+            { id: 22, title: "Find average salary of all employees.", difficulty: "medium", answer: "SELECT AVG(Salary) AS AverageSalary FROM Employee;", explanation: "AVG() calculates the average value." },
+            { id: 23, title: "Find highest and lowest salary.", difficulty: "medium", answer: "SELECT MAX(Salary) AS HighestSalary, MIN(Salary) AS LowestSalary FROM Employee;", explanation: "MAX() and MIN() aggregate functions." },
+            { id: 24, title: "Count employees per department.", difficulty: "medium", answer: "SELECT Department, COUNT(*) AS EmployeeCount FROM Employee GROUP BY Department ORDER BY EmployeeCount DESC;", explanation: "GROUP BY with COUNT()." },
+            { id: 25, title: "Find total salary per department.", difficulty: "medium", answer: "SELECT Department, SUM(Salary) AS TotalSalary FROM Employee GROUP BY Department ORDER BY TotalSalary DESC;", explanation: "SUM() with GROUP BY." },
+            { id: 26, title: "Select employees hired in the last 6 months.", difficulty: "medium", answer: "SELECT * FROM Employee WHERE HireDate >= DATEADD(MONTH, -6, GETDATE());", explanation: "DATEADD() for relative date filtering." },
+            { id: 27, title: "Select employees whose Email contains 'company.com'.", difficulty: "medium", answer: "SELECT * FROM Employee WHERE Email LIKE '%company.com%';", explanation: "LIKE with wildcards for partial email match." },
+            { id: 28, title: "Select employees from 'New York' city.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE City = 'New York';", explanation: "Exact match on City column." },
+            { id: 29, title: "Select employees with salary > 100000.", difficulty: "easy", answer: "SELECT * FROM Employee WHERE Salary > 100000;", explanation: "Simple numeric comparison." },
+            { id: 30, title: "Find departments with more than 10 employees.", difficulty: "medium", answer: "SELECT Department, COUNT(*) AS EmployeeCount FROM Employee GROUP BY Department HAVING COUNT(*) > 10;", explanation: "HAVING clause filters groups after aggregation." },
+
+            { id: 31, title: "Find the second highest salary.", difficulty: "medium", answer: "SELECT MAX(Salary) AS SecondHighest FROM Employee WHERE Salary < (SELECT MAX(Salary) FROM Employee);", explanation: "Subquery finds the max, then we take the next highest." },
+            { id: 32, title: "Today's birthday persons.", difficulty: "medium", answer: "SELECT FirstName, LastName, BirthDate FROM Employee WHERE MONTH(BirthDate) = MONTH(GETDATE()) AND DAY(BirthDate) = DAY(GETDATE());", explanation: "Compare month and day of birth with current date." },
+            { id: 33, title: "Find the 3rd highest salary using window function.", difficulty: "hard", answer: "SELECT DISTINCT Salary FROM (SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) as rnk FROM Employee) t WHERE rnk = 3;", explanation: "DENSE_RANK() window function is perfect for ranking." }
+        ]
+
+        function renderQuestions(filteredQuestions = questions) {
+            const container = document.getElementById('questions-container')
+            container.innerHTML = ''
+
+            filteredQuestions.forEach(q => {
+                const card = document.createElement('div')
+                card.className = `question-card bg-gray-900 border border-gray-800 rounded-3xl overflow-hidden`
+                card.innerHTML = `
+                    <div onclick="toggleAnswer(${q.id})" class="px-8 py-6 flex items-center justify-between cursor-pointer hover:bg-gray-800 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <span class="px-4 py-1.5 bg-gray-800 text-gray-300 text-sm font-mono rounded-2xl">${q.id}</span>
+                            <span class="px-3 py-1 text-xs font-medium rounded-2xl 
+                                ${q.difficulty === 'easy' ? 'bg-emerald-900 text-emerald-300' : ''}
+                                ${q.difficulty === 'medium' ? 'bg-amber-900 text-amber-300' : ''}
+                                ${q.difficulty === 'hard' ? 'bg-red-900 text-red-300' : ''}">
+                                ${q.difficulty.toUpperCase()}
+                            </span>
+                            <p class="text-lg font-medium pr-8">${q.title}</p>
+                        </div>
+                        <i id="icon-${q.id}" class="fa-solid fa-chevron-down text-gray-400 transition-transform"></i>
+                    </div>
+                    
+                    <div id="answer-${q.id}" class="answer-box hidden px-8 pb-8">
+                        <div class="bg-gray-950 border border-gray-700 rounded-2xl p-6 sql-code text-emerald-300 text-sm leading-relaxed whitespace-pre">
+                            ${q.answer}
+                        </div>
+                        
+                        <div class="mt-6">
+                            <button onclick="copyQuery(${q.id}); event.stopImmediatePropagation()" 
+                                    class="w-full bg-gray-800 hover:bg-gray-700 py-3.5 rounded-2xl text-sm font-medium transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-copy"></i> Copy Query
+                            </button>
+                        </div>
+                    </div>
+                `
+                container.appendChild(card)
+            })
+        }
+
+        let currentlyOpen = null
+
+        function toggleAnswer(id) {
+            const answerDiv = document.getElementById(`answer-${id}`)
+            const icon = document.getElementById(`icon-${id}`)
+            
+            if (currentlyOpen && currentlyOpen !== id) {
+                const prevAnswer = document.getElementById(`answer-${currentlyOpen}`)
+                const prevIcon = document.getElementById(`icon-${currentlyOpen}`)
+                if (prevAnswer) prevAnswer.classList.add('hidden')
+                if (prevIcon) prevIcon.style.transform = 'rotate(0deg)'
+            }
+            
+            const isHidden = answerDiv.classList.contains('hidden')
+            
+            if (isHidden) {
+                answerDiv.classList.remove('hidden')
+                icon.style.transform = 'rotate(180deg)'
+                currentlyOpen = id
+            } else {
+                answerDiv.classList.add('hidden')
+                icon.style.transform = 'rotate(0deg)'
+                currentlyOpen = null
+            }
+        }
+
+        function copyQuery(id) {
+            const q = questions.find(item => item.id === id)
+            if (!q) return
+            navigator.clipboard.writeText(q.answer.replace(/<br>/g, '\n')).then(() => showToast('Query copied to clipboard!'))
+        }
+
+        function copyAllQueries() {
+            let allText = ''
+            questions.forEach(q => allText += `-- Question ${q.id}: ${q.title}\n${q.answer}\n\n`)
+            navigator.clipboard.writeText(allText).then(() => showToast('All queries copied!'))
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast')
+            document.getElementById('toast-text').textContent = message
+            toast.classList.remove('hidden')
+            toast.style.transform = 'translateY(0)'
+            setTimeout(() => {
+                toast.style.transform = 'translateY(80px)'
+                setTimeout(() => toast.classList.add('hidden'), 300)
+            }, 2500)
+        }
+
+let currentCategory = "all";
+
+function filterCategory(category) {
+    currentCategory = category;
+
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-gray-800', 'text-white');
+        if (btn.id === `btn-${category}` || (category === 'all' && btn.id === 'btn-all')) {
+            btn.classList.add('active', 'bg-gray-800', 'text-white');
+        }
+    });
+
+    applyFilters();
+}
+
+function applyFilters() {
+    const searchText = document.getElementById("searchInput").value.toLowerCase();
+
+    let filtered = questions;
+
+    // Filter by category
+    if (currentCategory !== "all") {
+        filtered = filtered.filter(q => q.difficulty === currentCategory);
+    }
+
+    // Filter by search
+    if (searchText) {
+        filtered = filtered.filter(q =>
+            q.title.toLowerCase().includes(searchText) ||
+            q.answer.toLowerCase().includes(searchText)
+        );
+    }
+
+    renderQuestions(filtered);
+}
+document.getElementById("searchInput").addEventListener("input", applyFilters);
+        window.onload = () => renderQuestions()
+    </script>
+</body>
+</html>
